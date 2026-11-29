@@ -224,3 +224,5 @@ __marimo__/
 .uv-cache/
 # sandbox ACL repair backups/reports (local machine state)
 .dsh-acl-recovery/
+
+.hf_cache

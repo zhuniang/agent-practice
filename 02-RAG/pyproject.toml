@@ -1,0 +1,20 @@
+[project]
+name = "02-rag"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "lishuyang", email = "1169868959@qq.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "chromadb>=1.5.9",
+    "sentence-transformers>=6.3.0",
+]
+
+[project.scripts]
+02-rag = "02_rag:main"
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"
