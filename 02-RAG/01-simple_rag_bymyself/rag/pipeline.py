@@ -32,20 +32,25 @@ class RAGPipeline:
         self.retriever = Retriever(use_mmr=self.use_mmr, top_k=self.top_k)
         self.generator = Generator(llm_api_key=self.llm_api_key)
 
-    def build_index(self, dir_path: str):
+    def build_index(self, dir_path: str, force_rebuild: bool = False):
         """文档解析->文档切片->embedding->vectorstore"""
         dir_path = Path(dir_path)
         suffix_permit = [".md", ".txt", ".pdf"]
         chunks = []
         for suffix in suffix_permit:
             for file_path in dir_path.rglob("*"+suffix):
-                doc = self._documentparser.parse(file_path)
+                doc = self._documentparser.parse(str(file_path))
                 chunks.extend(self.textchunker.split(doc))
-        embeddings = self.embedder.embed([chunk.content for chunk in chunks])
-        self.vectorstore.add(embeddings, chunks)
+        if force_rebuild or not self.vectorstore.load():
+            embeddings = self.embedder.embed([chunk.content for chunk in chunks])
+            self.vectorstore.add(embeddings, chunks)
+            self.vectorstore.save()
+
         # print(self.vectorstore)
     def ask(self,question: str) -> str:
         chunks = self.retriever.retrieve(question=question, embedder=self.embedder, vector_store=self.vectorstore)
+        print(f"「pipeline」检索到{len(chunks)}个相关块")
+        print("\n\n".join([chunk.content.replace("\n", "") for chunk in chunks]))
         resp = self.generator.generator(chunks,question)
         return resp
 

@@ -13,6 +13,7 @@ class Retriever:
 
         question_embedding = embedder.embed([question])
         k = self.top_k * 3 if self.use_mmr else self.top_k
+        k = min(k, vector_store.ntotal) 
         question_similarity, chunks = vector_store.query(question_embedding=question_embedding, top_k=k)
         result_chunks = self._mmr(embedder=embedder, chunks=chunks, question_similarity=question_similarity) if self.use_mmr else chunks
         return result_chunks
@@ -30,7 +31,7 @@ class Retriever:
                 selected.append(mmr_idx)
             else:
                 selected_cosine_similarity = mutual_cosine_similarity[:,selected].max(axis=1)
-                mmr_sorce = self.mmr_lambda * question_similarity  - (1 - self.mmr_lambda) * np.max(selected_cosine_similarity)
+                mmr_sorce = self.mmr_lambda * question_similarity  - (1 - self.mmr_lambda) * selected_cosine_similarity
                 mmr_sorce[selected] = -np.inf
                 mmr_idx = np.argmax(mmr_sorce)
                 selected.append(mmr_idx)

@@ -37,6 +37,8 @@ class Generator:
             model=self.llm_model,
             messages=messages
         ).choices[0].message.content.strip()
-
+        if self.verbose:
+            msg_content += "检索来源：\n\n"
+            msg_content += "\n\n".join([chunk.source for chunk in chunks])
         return msg_content
         

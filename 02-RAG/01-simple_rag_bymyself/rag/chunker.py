@@ -17,18 +17,18 @@ class TextChunker:
         start, end, cnt = 0, 0, 0
         content = doc.content
         all_chunks = []
-        while start < len(content):
+        while end < len(content):
             end = min(start + self.chunk_size, len(content))
             if end < len(content):
                 end = self._find_boundary(end, content)
 
             chunk = Chunk(
                 content=content[start:end].strip(),
-                chunk_id=uuid.uuid4(),
+                chunk_id=str(uuid.uuid4()),
                 source=doc.source,
                 metadata={**doc.metadata, "chunk_idx": cnt}
             )
-            start = start + self.chunk_size - self.over_lap if start + self.chunk_size - self.over_lap < end else end
+            start = end - self.over_lap if end - self.over_lap > start else start + 1
             all_chunks.append(chunk)
             cnt += 1
 
@@ -37,11 +37,13 @@ class TextChunker:
 
     def _find_boundary(self, end: int , content: str) -> int:
         end_punctuation = ["\n\n", "\n", "。", "！", "？", "!", "?"]
+        max_idx = -1
         for end_pt in end_punctuation:
-            idx = content.rfind(end_pt, end-100, end)
+            idx = content.rfind(end_pt, end-50, end)
             if idx != -1:
-                return idx + len(end_pt)
-        return end
+                if idx > max_idx:
+                    max_idx = idx
+        return end if max_idx == -1 else max_idx
 
         
 

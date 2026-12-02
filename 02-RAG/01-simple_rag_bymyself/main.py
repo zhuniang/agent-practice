@@ -15,12 +15,10 @@ def main():
     BASE = Path(__file__).parent
     ragpipeline = RAGPipeline(
         index_path=str(BASE / "index"),
-        top_k=5,
+        top_k=2,
         use_mmr=True,
     )
-    if not ragpipeline.vectorstore.load():
-        ragpipeline.build_index(dir_path=BASE / "docs")
-        ragpipeline.vectorstore.save()
+    ragpipeline.build_index(dir_path=str(BASE / "docs"), force_rebuild=True)
     for q in DEMO_QUESTIONS:
         print("="*60)
         print(f"User >> {q}")
@@ -29,7 +27,8 @@ def main():
         print("="*60)
         print(f"Anwser >> {resp}")
         print("="*60)
-
+    print("\n\n")
+    # ragpipeline.vectorstore.get_chunks()
 
 if __name__ == "__main__":
     main()

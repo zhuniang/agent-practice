@@ -13,7 +13,7 @@ class Embedder:
     batch_size : 每批编码文本数
     """
     api_key: str | None = None
-    model: str = "BAAI/bge-small-zh-v1.5"
+    model: str = "BAAI/bge-base-zh-v1.5"
     batch_size: int = 32
     def __post_init__(self):
         print(f"[Embedder] 加载本地模型：{self.model}")

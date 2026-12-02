@@ -5,10 +5,14 @@
     python main.py --rebuild    # 强制重建索引后再问答
     python main.py --stream     # 流式输出
 """
+
 import os
+os.environ.setdefault("HF_HUB_CACHE", r"D:\projects\agent-practice\02-RAG\.hf_cache")
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
 import argparse
 from dotenv import load_dotenv
 from rag.pipline import RAGPipeline
+from pathlib import Path
 DEMO_QUESTIONS = [
     "员工工作满3年可以享受多少天年假？",
     "报销金额超过5000元需要谁审批？",
@@ -17,15 +21,17 @@ DEMO_QUESTIONS = [
 ]
 
 def main():
+    
     # ── 初始化 Pipeline ──
+    BASE = Path(__file__).parent
     rag = RAGPipeline(
-        index_path="./index",
+        index_path=BASE/"index",
         top_k=5,
         use_mmr=True,
         stream=False,
     )
     # ── 离线：构建/加载索引 ──
-    rag.build_index(doc_dir="./docs", force_rebuild=False)
+    rag.build_index(doc_dir=BASE/"docs", force_rebuild=False)
     # ── 在线：问答 ──
     if True:
         print("\n" + "=" * 60)

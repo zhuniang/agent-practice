@@ -12,6 +12,7 @@ class VectorStore:
         from pathlib import Path
         self.index_path = Path(self.index_path)
         self.index_path.mkdir(parents=True, exist_ok=True)
+
     def add(self, embeddings: NDArray, chunks: list[Chunk]) -> None:
         """添加索引
 
@@ -20,8 +21,10 @@ class VectorStore:
         """
         try:
 
-            self.dim = embeddings.shape[1]
-            self.faiss_index = IndexFlatIP(self.dim)
+            if not self.dim:
+                self.dim = embeddings.shape[1]
+            if not self.faiss_index:
+                self.faiss_index = IndexFlatIP(self.dim)
             normalize_L2(embeddings)
             self.faiss_index.add(embeddings)
             self._chunks.extend(chunks)
@@ -54,10 +57,11 @@ class VectorStore:
         """从faiss检索库中检索余弦相似度最高的top_k个切块"""
         if not self.faiss_index:
             raise ValueError("faiss索引库未加载成功")
+        top_k = min(top_k, self.faiss_index.ntotal)
         cosine_similarity, rank =self.faiss_index.search(question_embedding, top_k)
         best_cosine_similarity: NDArray = cosine_similarity[0]
         best_rank: NDArray = rank[0]
-        return best_cosine_similarity, [ self._chunks[idx] for idx in best_rank ]
+        return best_cosine_similarity, [ self._chunks[idx] for idx in best_rank if idx >= 0]
         
 
     def save(self,) -> None:
@@ -78,3 +82,15 @@ class VectorStore:
         with open(self.index_path/"meta.json", "w", encoding="utf-8", ) as f:
             json.dump({"dim": self.dim, "total": len(self._chunks)}, f)
         print(f"[VectorStore] 索引已保存至 {self.index_path}")
+
+
+    def get_chunks(self) -> None:
+        """获取所有切片
+        """
+        if not self._chunks:
+            print("暂无切片")
+        for i, chunk in enumerate(self._chunks, 1):
+            print(f"第{i}条 {chunk.content}\n")
+    @property
+    def ntotal(self):
+        return len(self._chunks)
